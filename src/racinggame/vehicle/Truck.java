@@ -3,11 +3,11 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package racinggame.vehicle;
+public class Truck extends Vehicle {
 
-/**
- *
- * @author Youssef
- */
-public class Truck {
-    
+    public Truck() {
+        super(140, 50, 70);
+    }
 }
+    
+
