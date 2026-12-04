@@ -22,11 +22,10 @@ public class RaceManager {
     private Player winner;
 
     public RaceManager(Player player1, Player player2, int totalLaps, int totalCheckpoints) {
-
         this.player1 = player1;
         this.player2 = player2;
-        this.totalLaps = totalLaps;
-        this.totalCheckpoints = totalCheckpoints;
+        this.totalLaps = Math.max(1, totalLaps);
+        this.totalCheckpoints = Math.max(1, totalCheckpoints);
 
         this.raceStarted = false;
         this.raceFinished = false;
@@ -40,31 +39,14 @@ public class RaceManager {
     }
 
     public void passCheckpoint(Player player) {
-
-        if (!raceStarted || raceFinished) {
+        if (!raceStarted || raceFinished || (player != player1 && player != player2)) {
             return;
         }
 
-        if (player == player1 || player == player2) {
-
-            player.passCheckpoint(totalCheckpoints);
-
-            checkWinner();
-        }
-    }
-
-    private void checkWinner() {
-
-        if (player1.getCompletedLaps() >= totalLaps) {
-
-            player1.finish();
-            winner = player1;
-            raceFinished = true;
-
-        } else if (player2.getCompletedLaps() >= totalLaps) {
-
-            player2.finish();
-            winner = player2;
+        player.passCheckpoint(totalCheckpoints);
+        if (player.getCompletedLaps() >= totalLaps) {
+            player.finish();
+            winner = player;
             raceFinished = true;
         }
     }
@@ -81,6 +63,14 @@ public class RaceManager {
         return raceFinished;
     }
 
+    public void markRaceFinished() {
+        raceFinished = true;
+    }
+
+    public int getTotalLaps() {
+        return totalLaps;
+    }
+
     public Player getPlayer1() {
         return player1;
     }
@@ -90,7 +80,6 @@ public class RaceManager {
     }
 
     public void resetRace() {
-
         player1.reset();
         player2.reset();
 

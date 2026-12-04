@@ -9,12 +9,10 @@ public class Bike extends Vehicle {
         super("Bike", 200, 85, 150, 24, 24);
     }
 
-    @Override
     public void onCollision() {
         loseSpeed(0.45);
     }
 
-    @Override
     public String getSpecialEffect() {
         return "Hitting an obstacle costs more speed";
     }

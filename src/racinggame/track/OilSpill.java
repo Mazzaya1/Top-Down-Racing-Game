@@ -11,12 +11,6 @@ package racinggame.track;
 
 import racinggame.vehicle.Vehicle;
 
-/**
- * Oil spill (bonus). The vehicle loses steering control for a short time and
- * keeps sliding in its current direction. The spill stays on the track.
- * While the vehicle is on the oil the timer keeps refreshing, so control comes
- * back about 1 second after it leaves the spill.
- */
 public class OilSpill extends TrackObject {
 
     private static final double DEFAULT_DURATION = 1.0; // seconds
@@ -32,12 +26,10 @@ public class OilSpill extends TrackObject {
         this.duration = duration;
     }
 
-    @Override
     public void applyEffect(Vehicle v) {
-        v.loseControl(duration);
+        v.hitOilSpill(duration);
     }
 
-    @Override
     public String getType() {
         return "OilSpill";
     }

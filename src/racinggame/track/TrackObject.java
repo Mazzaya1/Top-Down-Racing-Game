@@ -11,20 +11,6 @@ package racinggame.track;
 
 import racinggame.vehicle.Vehicle;
 
-/**
- * Base class for everything placed on the track that affects a vehicle
- * (Obstacle, Boost, OilSpill).
- *
- * The game loop treats all of them the same way:
- *
- *     for (TrackObject o : track.getObjects()) {
- *         if (o.intersects(vehicle)) {
- *             o.applyEffect(vehicle);
- *         }
- *     }
- *
- * x / y is the TOP-LEFT corner of the object.
- */
 public abstract class TrackObject {
 
     private final double x;
@@ -47,11 +33,6 @@ public abstract class TrackObject {
     /** Name used by the UI to decide how to draw the object, e.g. "Obstacle". */
     public abstract String getType();
 
-    /**
-     * True if the vehicle's bounding box overlaps this object.
-     * An inactive object never intersects anything.
-     * The vehicle's getX()/getY() are treated as its CENTER.
-     */
     public boolean intersects(Vehicle v) {
 
         if (!active) {
@@ -67,7 +48,6 @@ public abstract class TrackObject {
                 && vTop + v.getHeight() > y;
     }
 
-    /** Brings the object back (used when the race is restarted). */
     public void reset() {
         active = true;
     }
