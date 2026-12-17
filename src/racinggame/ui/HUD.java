@@ -5,10 +5,11 @@
 
 package racinggame.ui;
 
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
-
+import javafx.scene.paint.Color;
 
 /**
  *
@@ -20,64 +21,48 @@ public class HUD extends HBox {
     private Label timerLabel;
     private Label lapLabel;
     private Label checkpointLabel;
-    private Label positionLabel;
 
     public HUD() {
-
         setAlignment(Pos.CENTER);
-        setSpacing(25);
+        setSpacing(30);
         setPrefHeight(65);
+        setPadding(new Insets(10, 20, 10, 20));
 
-        setStyle("-fx-background-color: #111111;" +"-fx-padding: 10;");
+        setStyle("-fx-background-color: #0f0f1a; -fx-background-radius: 0 0 15 15;");
 
-        speedLabel = new Label("Speed: 0");
-        timerLabel = new Label("Time: 0");
-        lapLabel = new Label("Lap: 0");
-        checkpointLabel = new Label("Checkpoints: 0");
-        positionLabel = new Label("Position: 1st");
-
-        getChildren().addAll(speedLabel, timerLabel, lapLabel, checkpointLabel, positionLabel);
-
+        speedLabel = new Label("⚡ SPEED: 0");
+        timerLabel = new Label("⏱ TIME: 0s");
+        lapLabel = new Label("🏁 LAPS: 0/3");
+        checkpointLabel = new Label("📍 CP: 0/6");
         updateStyle();
+        getChildren().addAll(speedLabel, timerLabel, lapLabel, checkpointLabel);
     }
 
     private void updateStyle() {
-
         for (javafx.scene.Node node : getChildren()) {
-
             if (node instanceof Label) {
-
-                ((Label) node).setStyle("-fx-text-fill: white;" +"-fx-font-size: 15px;" +
-                    "-fx-font-weight: bold;");
+                ((Label) node).setStyle("-fx-text-fill: #ffffff; -fx-font-size: 16px; -fx-font-weight: bold;");
             }
         }
     }
 
     public void updateSpeed(double speed) {
-        speedLabel.setText(
-            String.format("Speed: %.0f", speed)
-        );
+        speedLabel.setText(String.format("⚡ SPEED: %.0f", speed));
     }
 
-    public void updateTimer(int seconds) {
-        timerLabel.setText("Time: " + seconds);
+    public void updateTimer(double seconds) {
+        timerLabel.setText(String.format("⏱ TIME: %.0fs", seconds));
     }
 
     public void updateLap(int currentLap, int totalLaps) {
-        lapLabel.setText(
-            "Lap: " + currentLap + "/" + totalLaps
-        );
+        lapLabel.setText(String.format("🏁 LAPS: %d/%d", currentLap, totalLaps));
     }
 
     public void updateCheckpoints(int passed) {
-        checkpointLabel.setText(
-            "Checkpoints: " + passed
-        );
     }
 
-    public void updatePosition(String position) {
-        positionLabel.setText(
-            "Position: " + position
-        );
-    }
+    public Label getSpeedLabel() { return speedLabel; }
+    public Label getTimerLabel() { return timerLabel; }
+    public Label getLapLabel() { return lapLabel; }
+    public Label getCheckpointLabel() { return checkpointLabel; }
 }

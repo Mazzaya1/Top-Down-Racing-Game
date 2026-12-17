@@ -10,14 +10,6 @@ package racinggame.track;
  */
 import racinggame.vehicle.Vehicle;
 
-/**
- * An invisible rectangle placed around the circuit. Checkpoints must be
- * crossed in order (index 0, 1, 2 ...). The finish line is also a CheckPoint:
- * it is always the LAST one in the sequence, so a lap only counts after all
- * normal checkpoints were crossed first.
- *
- * x / y is the TOP-LEFT corner.
- */
 public class CheckPoint {
 
     private final int index;

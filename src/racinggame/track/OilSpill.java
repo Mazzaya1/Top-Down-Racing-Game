@@ -63,7 +63,6 @@ public class OilSpill extends TrackObject {
         vehicle.hitOilSpill(duration);
     }
 
-    @Override
     public String getType() {
         return "OilSpill";
     }

@@ -3,11 +3,18 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package racinggame.vehicle;
+
 public class Truck extends Vehicle {
 
     public Truck() {
-        super(140, 50, 70);
+        super("Truck", 140, 50, 70, 36, 36);
+    }
+
+    public void onCollision() {
+        loseSpeed(0.08);
+    }
+
+    public String getSpecialEffect() {
+        return "Obstacles slow it down much less";
     }
 }
-    
-

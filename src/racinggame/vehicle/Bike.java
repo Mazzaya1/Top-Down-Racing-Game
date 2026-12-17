@@ -6,7 +6,15 @@ package racinggame.vehicle;
 public class Bike extends Vehicle {
 
     public Bike() {
-        super(200, 85, 150);
+        super("Bike", 200, 85, 150, 24, 24);
+    }
+
+    public void onCollision() {
+        loseSpeed(0.45);
+    }
+
+    public String getSpecialEffect() {
+        return "Hitting an obstacle costs more speed";
     }
 }
     

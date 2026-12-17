@@ -17,13 +17,11 @@ public class Obstacle extends TrackObject {
         super(x, y, width, height);
     }
 
-    @Override
     public void applyEffect(Vehicle v) {
         v.onCollision();
         setActive(false);
     }
 
-    @Override
     public String getType() {
         return "Obstacle";
     }
