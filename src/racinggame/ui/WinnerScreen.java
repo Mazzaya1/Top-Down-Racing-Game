@@ -1,43 +1,66 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
+
+
 package racinggame.ui;
 
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 /**
  *
  * @author Youssef
  */
 public class WinnerScreen extends VBox {
-    
-    public WinnerScreen(String winner,Runnable onRestart,Runnable onMainMenu) {
 
+    public WinnerScreen(String winner, Runnable onRestart, Runnable onMainMenu) {
         setAlignment(Pos.CENTER);
-        setSpacing(25);
+        setSpacing(18);
+        setPadding(new Insets(40));
+        setStyle("-fx-background-color: linear-gradient(to bottom right, #171e27, #292a2c 56%, #5b3d2c);");
 
-        setStyle("-fx-background-color: #151515;");
+        Label flag = new Label("ANU DESERT GP  /  2026");
+        flag.setStyle("-fx-text-fill: #e3a457; -fx-font-size: 13px; -fx-font-weight: bold; -fx-letter-spacing: 3px;");
 
-        Label title = new Label("RACE FINISHED!");
+        Label title = new Label("RACE COMPLETE");
+        title.setStyle("-fx-text-fill: #f4ead7; -fx-font-size: 40px; -fx-font-weight: bold;");
 
-        title.setStyle("-fx-font-size: 40px;" +"-fx-font-weight: bold;" +"-fx-text-fill: white;");
+        Label trophy = new Label("🏆");
+        trophy.setStyle("-fx-font-size: 68px;");
 
-        Label winnerLabel = new Label("WINNER: " + winner);
+        Label championLabel = new Label("CHAMPION");
+        championLabel.setStyle("-fx-text-fill: #c1b5a4; -fx-font-size: 13px; -fx-font-weight: bold; -fx-letter-spacing: 4px;");
 
-        winnerLabel.setStyle("-fx-font-size: 28px;" +"-fx-text-fill: #00d4ff;");
+        Label winnerLabel = new Label(winner == null ? "Race winner" : winner.toUpperCase());
+        winnerLabel.setStyle("-fx-text-fill: #e3a457; -fx-font-size: 31px; -fx-font-weight: bold;");
 
-        Button restartButton = new Button("PLAY AGAIN");
+        VBox resultCard = new VBox(8, trophy, championLabel, winnerLabel);
+        resultCard.setAlignment(Pos.CENTER);
+        resultCard.setPadding(new Insets(22, 60, 26, 60));
+        resultCard.setStyle("-fx-background-color: rgba(5, 13, 17, 0.72); -fx-background-radius: 18;"
+                + "-fx-border-color: rgba(227, 164, 87, 0.55); -fx-border-radius: 18; -fx-border-width: 1;");
 
-        Button menuButton = new Button("MAIN MENU");
+        Button restartButton = createButton("RACE AGAIN", "#c87339");
+        Button menuButton = createButton("MAIN MENU", "#34434b");
+        restartButton.setOnAction(event -> onRestart.run());
+        menuButton.setOnAction(event -> onMainMenu.run());
 
-        restartButton.setOnAction(e -> onRestart.run());
+        HBox actions = new HBox(14, restartButton, menuButton);
+        actions.setAlignment(Pos.CENTER);
+        getChildren().addAll(flag, title, resultCard, actions);
+    }
 
-        menuButton.setOnAction(e -> onMainMenu.run()
-        );
-
-        getChildren().addAll(title,winnerLabel,restartButton,menuButton);
+    private Button createButton(String text, String color) {
+        Button button = new Button(text);
+        button.setPrefWidth(205);
+        button.setPrefHeight(48);
+        button.setStyle("-fx-background-color: " + color + "; -fx-text-fill: white;"
+                + "-fx-font-size: 14px; -fx-font-weight: bold; -fx-background-radius: 9;");
+        button.setOnMouseEntered(event -> button.setStyle("-fx-background-color: derive(" + color + ", 15%);"
+                + "-fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-background-radius: 9;"));
+        button.setOnMouseExited(event -> button.setStyle("-fx-background-color: " + color + "; -fx-text-fill: white;"
+                + "-fx-font-size: 14px; -fx-font-weight: bold; -fx-background-radius: 9;"));
+        return button;
     }
 }

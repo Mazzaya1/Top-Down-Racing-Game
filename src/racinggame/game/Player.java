@@ -3,6 +3,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package racinggame.game;
+
 import racinggame.vehicle.Vehicle;
 
 /**
@@ -46,13 +47,10 @@ public class Player {
     }
 
     public void passCheckpoint(int totalCheckpoints) {
-
-        if (finished || totalCheckpoints <= 0) {
+        if (finished) {
             return;
         }
-
         checkpointsPassed++;
-
         if (checkpointsPassed >= totalCheckpoints) {
             checkpointsPassed = 0;
             completedLaps++;
