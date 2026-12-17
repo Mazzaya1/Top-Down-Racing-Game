@@ -1,7 +1,4 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
+
 package racinggame.track;
 
 import java.util.ArrayList;
@@ -48,6 +45,7 @@ public class Track {
                     y + cornerRadius, Math.min(py, y + height - cornerRadius));
             double dx = px - nearestX;
             double dy = py - nearestY;
+
             return dx * dx + dy * dy <= cornerRadius * cornerRadius;
         }
 
@@ -150,6 +148,7 @@ public class Track {
         for (double[] point : points) {
             double px = vehicle.getX() + point[0] * cos - point[1] * sin;
             double py = vehicle.getY() + point[0] * sin + point[1] * cos;
+
             if (!isOnRoad(px, py)) {
                 return false;
             }
@@ -200,7 +199,6 @@ public class Track {
         track.addCheckpoint(656, 24, 14, 116);
         track.addCheckpoint(810, 232, 142, 14);
         track.addCheckpoint(656, 362, 14, 114);
-        track.addCheckpoint(330, 362, 14, 114);
         track.setFinishLine(493, 362, 14, 114);
 
         track.addStartPosition(572, 391, 270);

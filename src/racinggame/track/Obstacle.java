@@ -1,13 +1,5 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-package racinggame.track;
 
-/**
- *
- * @author Youssef
- */
+package racinggame.track;
 
 import racinggame.vehicle.Vehicle;
 
@@ -17,9 +9,8 @@ public class Obstacle extends TrackObject {
         super(x, y, width, height);
     }
 
-    public void applyEffect(Vehicle v) {
-        v.onCollision();
-        setActive(false);
+    public void applyEffect(Vehicle vehicle) {
+        vehicle.onCollision();
     }
 
     public String getType() {

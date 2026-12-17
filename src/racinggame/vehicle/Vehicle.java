@@ -1,15 +1,11 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package racinggame.vehicle;
 
 public abstract class Vehicle {
 
     private static final double BOOST_MULTIPLIER = 1.5;
-    private static final double REVERSE_FRACTION = 0.3;   
-    private static final double FRICTION = 60;           
-    private static final double OFF_ROAD_FRACTION = 0.35;
+    private static final double REVERSE_FRACTION = 0.30;
+    private static final double COAST_FRICTION = 34;
+    private static final double OFF_ROAD_DRAG = 1.8;
 
     private final String name;
     private final double maxSpeed;
@@ -26,155 +22,135 @@ public abstract class Vehicle {
     private double controlLostTimer;
     private double oilDriftAngle;
 
-    public Vehicle(String name, double maxSpeed, double acceleration, double handling,
-                   double width, double height) {
-        
+    public Vehicle(
+            String name,
+            double maxSpeed,
+            double acceleration,
+            double handling,
+            double width,
+            double height) {
         this.name = name;
         this.maxSpeed = maxSpeed;
         this.acceleration = acceleration;
         this.handling = handling;
         this.width = width;
         this.height = height;
-
-        this.speed = 0;
-        this.heading = 0;
-        this.boostTimer = 0;
-        this.controlLostTimer = 0;
     }
 
     public abstract void onCollision();
+
     public abstract String getSpecialEffect();
 
-    protected double getTurnFactor() {
-        if (boostTimer > 0) 
-            return 1.5;
-        else
-            return 1.0;
-    }
-
     protected void loseSpeed(double fraction) {
-        speed *= (1.0 - fraction);
+        speed *= 1.0 - Math.max(0, Math.min(1, fraction));
     }
 
     public void loseControl(double duration) {
-        if (duration <= 0) return;
-        this.controlLostTimer = Math.max(controlLostTimer, duration);
+        if (duration > 0) {
+            controlLostTimer = Math.max(controlLostTimer, duration);
+        }
     }
 
     public void hitOilSpill(double duration) {
-        if (controlLostTimer <= 0) {
-            speed *= 0.88;
-        }
+        speed *= 0.94;
         loseControl(duration);
     }
 
-    protected boolean canSteer() {
-        return controlLostTimer <= 0;
-    }
-
     private void normalizeHeading() {
-        while (heading < 0) {
-            heading += 360;
-        }
-        while (heading >= 360) {
-            heading -= 360;
-        }
+        heading = ((heading % 360) + 360) % 360;
     }
 
-    protected double getEffectiveMaxSpeed() {
-        double baseMax = maxSpeed;
-
-        if (boostTimer > 0) 
-            baseMax *= BOOST_MULTIPLIER;
-        return baseMax;
+    private double getEffectiveMaxSpeed() {
+        return maxSpeed * (boostTimer > 0 ? BOOST_MULTIPLIER : 1.0);
     }
 
     public void accelerate(double deltaTime) {
-        speed += acceleration * deltaTime;
-        double limit = getEffectiveMaxSpeed();
-        if (speed > limit) 
-            speed = limit;
+        if (speed < 0) {
+            speed = Math.min(0, speed + acceleration * 1.25 * deltaTime);
+            return;
+        }
+
+        speed = Math.min(
+                getEffectiveMaxSpeed(),
+                speed + acceleration * deltaTime);
     }
 
     public void brake(double deltaTime) {
-        speed -= acceleration * 2 * deltaTime;
+        if (speed > 0) {
+            speed = Math.max(0, speed - acceleration * 2.0 * deltaTime);
+            return;
+        }
+
         double reverseLimit = -maxSpeed * REVERSE_FRACTION;
-        if (speed < reverseLimit) 
-            speed = reverseLimit;
+        speed = Math.max(
+                reverseLimit,
+                speed - acceleration * 0.45 * deltaTime);
     }
 
     public void coast(double deltaTime) {
-        double drop = FRICTION * deltaTime;
-        if (speed > drop) 
+        double drop = COAST_FRICTION * deltaTime;
+
+        if (speed > drop) {
             speed -= drop;
-        else if (speed < -drop) 
+        } else if (speed < -drop) {
             speed += drop;
-        else 
+        } else {
             speed = 0;
+        }
+    }
+
+    private double steeringFactor() {
+        double factor = 0.30 + 0.70 * Math.min(1, Math.abs(speed) / 90.0);
+
+        if (boostTimer > 0) {
+            factor *= 0.90;
+        }
+        if (controlLostTimer > 0) {
+            factor *= 0.30;
+        }
+
+        return factor;
     }
 
     public void turnLeft(double deltaTime) {
-        double factor = getTurnFactor();
-        if (!canSteer()) 
-            factor *= 0.32;
-        heading -= handling * deltaTime * factor;
+        double direction = speed < -1 ? -1 : 1;
+        heading -= handling * deltaTime * steeringFactor() * direction;
         normalizeHeading();
     }
 
     public void turnRight(double deltaTime) {
-        double factor = getTurnFactor();
-        if (!canSteer()) 
-            factor *= 0.32;
-        heading += handling * deltaTime * factor;
+        double direction = speed < -1 ? -1 : 1;
+        heading += handling * deltaTime * steeringFactor() * direction;
         normalizeHeading();
     }
 
     public void applyBoost(double duration) {
-        boostTimer = duration;
+        boostTimer = Math.max(boostTimer, duration);
     }
 
     public void updateTimers(double deltaTime) {
-        if (boostTimer > 0) {
-            boostTimer -= deltaTime;
-            if (boostTimer < 0) {
-                boostTimer = 0;
-            }
-        }
+        boostTimer = Math.max(0, boostTimer - deltaTime);
+        controlLostTimer = Math.max(0, controlLostTimer - deltaTime);
 
-        if (controlLostTimer > 0) {
-            controlLostTimer -= deltaTime;
-            if (controlLostTimer < 0) {
-                controlLostTimer = 0;
-            }
-        }
-
-        double recovery = controlLostTimer > 0 ? 0.45 : 3.2;
+        double recovery = controlLostTimer > 0 ? 0.8 : 3.2;
         oilDriftAngle *= Math.exp(-recovery * deltaTime);
-        if (Math.abs(oilDriftAngle) < 0.1) oilDriftAngle = 0;
+
+        if (Math.abs(oilDriftAngle) < 0.1) {
+            oilDriftAngle = 0;
+        }
+    }
+
+    public void applyOffRoadDrag(double deltaTime) {
+        speed *= Math.exp(-OFF_ROAD_DRAG * deltaTime);
     }
 
     public void capOffRoadSpeed() {
-        double cappedSpeed = speed * OFF_ROAD_FRACTION;
-        if (Math.abs(speed) > cappedSpeed) 
-            speed = cappedSpeed;
+        speed *= 0.35;
     }
 
-    public double getX() { return x; }
-    public double getY() { return y; }
-    public double getWidth() { return width; }
-    public double getHeight() { return height; }
-    public double getSpeed() { return speed; }
-    public double getHeading() { return heading; }
-    public double getMaxSpeed() { return maxSpeed; }
-    public double getAcceleration() { return acceleration; }
-    public double getHandling() { return handling; }
-    public String getName() { return name; }
-    public double getBoostTimer() { return boostTimer; }
-    public double getControlLostTimer() { return controlLostTimer; }
-    public double getOilDriftAngle() { return oilDriftAngle; }
-
     public void addOilDrift(double degrees) {
-        oilDriftAngle = Math.max(-32, Math.min(32, oilDriftAngle + degrees));
+        oilDriftAngle = Math.max(
+                -32, Math.min(32, oilDriftAngle + degrees));
     }
 
     public void setPosition(double x, double y) {
@@ -187,7 +163,21 @@ public abstract class Vehicle {
         normalizeHeading();
     }
 
-    public void setSpeedMultiplier(double boostTimer) {
-        this.boostTimer = boostTimer;
+    public void setSpeedMultiplier(double duration) {
+        applyBoost(duration);
     }
+
+    public String getName() { return name; }
+    public double getMaxSpeed() { return maxSpeed; }
+    public double getAcceleration() { return acceleration; }
+    public double getHandling() { return handling; }
+    public double getWidth() { return width; }
+    public double getHeight() { return height; }
+    public double getSpeed() { return speed; }
+    public double getHeading() { return heading; }
+    public double getX() { return x; }
+    public double getY() { return y; }
+    public double getBoostTimer() { return boostTimer; }
+    public double getControlLostTimer() { return controlLostTimer; }
+    public double getOilDriftAngle() { return oilDriftAngle; }
 }

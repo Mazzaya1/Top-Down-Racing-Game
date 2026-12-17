@@ -356,6 +356,7 @@ public class RaceScreen extends BorderPane {
         gc.clearRect(0, 0, WIDTH, HEIGHT);
 
         drawCircuit(gc);
+
         for (TrackObject object : track.getObjects()) {
             if (object.isActive()) {
                 drawTrackObject(gc, object);
@@ -387,7 +388,6 @@ public class RaceScreen extends BorderPane {
                 new Stop(1, Color.web("#84543B"))));
         gc.fillRect(0, 0, WIDTH, HEIGHT);
 
-        // Sandy highlights
         for (int i = 0; i < 24; i++) {
             double x = (i * 197 + 31) % 1060 - 30;
             double y = (i * 83 + 19) % 530 - 20;
@@ -420,33 +420,39 @@ public class RaceScreen extends BorderPane {
                 inner.getX(), inner.getY(),
                 inner.getWidth(), inner.getHeight(), innerArc, innerArc);
 
-        drawDuneLines(gc, inner);
-        drawKerbs(gc,
-                outer.getX() + 7, outer.getY() + 7,
+        drawCenterSign(gc);
+        drawKerbs(
+                gc, outer.getX() + 7, outer.getY() + 7,
                 outer.getWidth() - 14, outer.getHeight() - 14,
                 outerArc - 14);
-        drawKerbs(gc,
-                inner.getX(), inner.getY(),
+        drawKerbs(
+                gc, inner.getX(), inner.getY(),
                 inner.getWidth(), inner.getHeight(), innerArc);
         drawFinishLine(gc);
     }
 
-    private void drawDuneLines(GraphicsContext gc, Track.Zone inner) {
-        gc.save();
+    private void drawCenterSign(GraphicsContext gc) {
+        gc.setFill(Color.color(0.08, 0.09, 0.09, 0.76));
+        gc.fillRoundRect(354, 194, 292, 108, 12, 12);
+
+        gc.setFill(Color.web("#687078"));
+        gc.fillRect(365, 204, 270, 8);
+
+        gc.setFill(Color.web("#263039"));
+        gc.fillRoundRect(373, 220, 254, 68, 7, 7);
+        gc.setStroke(Color.web("#D88751"));
         gc.setLineWidth(2);
+        gc.strokeRoundRect(373, 220, 254, 68, 7, 7);
 
-        for (int i = 0; i < 7; i++) {
-            double y = 160 + i * 27;
-            gc.setStroke(Color.color(1.0, 0.80, 0.53, 0.24));
-            gc.beginPath();
-            gc.moveTo(inner.getX() + 35, y);
-            gc.quadraticCurveTo(
-                    500, y - 18 + i * 2,
-                    inner.getX() + inner.getWidth() - 35, y + 8);
-            gc.stroke();
-        }
+        gc.setTextAlign(TextAlignment.CENTER);
+        gc.setFill(Color.web("#FFF2DC"));
+        gc.setFont(Font.font("Arial", FontWeight.BLACK, 22));
+        gc.fillText("RACE IN PROGRESS", 500, 251);
 
-        gc.restore();
+        gc.setFill(Color.web("#E6A66B"));
+        gc.setFont(Font.font("Arial", FontWeight.BOLD, 10));
+        gc.fillText("ANU  ·  DESERT CIRCUIT", 500, 272);
+        gc.setTextAlign(TextAlignment.LEFT);
     }
 
     private void drawKerbs(
@@ -522,18 +528,52 @@ public class RaceScreen extends BorderPane {
                         new double[]{ax - 4, ax + 6, ax - 4},
                         new double[]{-5, 0, 5}, 3);
             }
+
             gc.restore();
             return;
         }
 
-        // Low road hazard
-        gc.setFill(Color.color(0.02, 0.03, 0.04, 0.48));
-        gc.fillOval(x + w * 0.10, y + h * 0.72, w * 0.80, h * 0.20);
-        gc.setFill(Color.web("#292D30"));
-        gc.fillRoundRect(x + w * 0.18, y + h * 0.18, w * 0.64, h * 0.64, 8, 8);
-        gc.setStroke(Color.web("#D5A365"));
-        gc.setLineWidth(2);
-        gc.strokeRoundRect(x + w * 0.18, y + h * 0.18, w * 0.64, h * 0.64, 8, 8);
+        drawTrafficCone(gc, x, y, w, h);
+    }
+
+    private void drawTrafficCone(
+            GraphicsContext gc, double x, double y, double w, double h) {
+        double centerX = x + w / 2;
+
+        // Ground shadow and wide base
+        gc.setFill(Color.color(0.03, 0.03, 0.03, 0.42));
+        gc.fillOval(x + w * 0.12, y + h * 0.70, w * 0.80, h * 0.22);
+
+        gc.setFill(Color.web("#25292B"));
+        gc.fillRoundRect(x + w * 0.16, y + h * 0.63,
+                w * 0.68, h * 0.22, 4, 4);
+
+        // Cone body
+        gc.setFill(Color.web("#F17832"));
+        gc.fillPolygon(
+                new double[]{
+                    centerX, x + w * 0.28, x + w * 0.72
+                },
+                new double[]{
+                    y + h * 0.12, y + h * 0.66, y + h * 0.66
+                },
+                3);
+
+        // Reflective white stripe
+        gc.setFill(Color.web("#F5EBDD"));
+        gc.fillPolygon(
+                new double[]{
+                    centerX - w * 0.18, centerX + w * 0.18,
+                    centerX + w * 0.22, centerX - w * 0.22
+                },
+                new double[]{
+                    y + h * 0.42, y + h * 0.42,
+                    y + h * 0.51, y + h * 0.51
+                },
+                4);
+
+        gc.setFill(Color.web("#FFB45D"));
+        gc.fillOval(centerX - 2, y + h * 0.15, 4, 4);
     }
 
     private void drawVehicle(
@@ -575,19 +615,16 @@ public class RaceScreen extends BorderPane {
             GraphicsContext gc, String bodyColor, String number) {
         Color paint = Color.web(bodyColor);
 
-        // Four exposed racing tires
         gc.setFill(Color.web("#090B0D"));
         gc.fillRoundRect(-20, -28, 9, 17, 4, 4);
         gc.fillRoundRect(11, -28, 9, 17, 4, 4);
         gc.fillRoundRect(-20, 11, 9, 17, 4, 4);
         gc.fillRoundRect(11, 11, 9, 17, 4, 4);
 
-        // Front and rear wings
         gc.setFill(paint.darker());
         gc.fillRoundRect(-23, -29, 46, 6, 2, 2);
         gc.fillRoundRect(-24, 23, 48, 6, 2, 2);
 
-        // Narrow Formula-style body and nose
         gc.setFill(new LinearGradient(
                 -10, -25, 10, 23, false,
                 CycleMethod.NO_CYCLE,
@@ -630,6 +667,7 @@ public class RaceScreen extends BorderPane {
                 new Stop(0, Color.web("#F0EEE4")),
                 new Stop(1, Color.web("#879393"))));
         gc.fillRoundRect(-13, -4, 26, 30, 4, 4);
+
         gc.setStroke(Color.web("#687573"));
         gc.setLineWidth(1);
         gc.strokeLine(-10, 3, 10, 3);
