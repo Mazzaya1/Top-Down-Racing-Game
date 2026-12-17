@@ -4,51 +4,65 @@
  */
 package racinggame.track;
 
-/**
- *
- * @author Youssef
- */
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import racinggame.vehicle.Vehicle;
 
-/**
- * Holds the whole track layout (road area, checkpoints, finish line, objects,
- * start positions) so nothing about the layout is hard-coded in the vehicles.
- * Pure game logic: no JavaFX in here.
- *
- * Heading convention (same as Vehicle): 0 = up, 90 = right, 180 = down, 270 = left.
- */
 public class Track {
 
-    /** Simple rectangle used for the road area and the grass infield. */
     public static class Zone {
 
-        private final double x, y, width, height;
+        private final double x;
+        private final double y;
+        private final double width;
+        private final double height;
+        private final double cornerRadius;
 
         public Zone(double x, double y, double width, double height) {
+            this(x, y, width, height, 0);
+        }
+
+        public Zone(
+                double x, double y, double width, double height,
+                double cornerRadius) {
             this.x = x;
             this.y = y;
             this.width = width;
             this.height = height;
+            this.cornerRadius = Math.max(
+                    0, Math.min(cornerRadius, Math.min(width, height) / 2));
         }
 
         public boolean contains(double px, double py) {
-            return px >= x && px <= x + width && py >= y && py <= y + height;
+            if (px < x || px > x + width || py < y || py > y + height) {
+                return false;
+            }
+            if (cornerRadius == 0) {
+                return true;
+            }
+
+            double nearestX = Math.max(
+                    x + cornerRadius, Math.min(px, x + width - cornerRadius));
+            double nearestY = Math.max(
+                    y + cornerRadius, Math.min(py, y + height - cornerRadius));
+            double dx = px - nearestX;
+            double dy = py - nearestY;
+            return dx * dx + dy * dy <= cornerRadius * cornerRadius;
         }
 
         public double getX() { return x; }
         public double getY() { return y; }
         public double getWidth() { return width; }
         public double getHeight() { return height; }
+        public double getCornerRadius() { return cornerRadius; }
     }
 
-    /** Where a player's vehicle starts. */
     public static class StartPosition {
 
-        private final double x, y, heading;
+        private final double x;
+        private final double y;
+        private final double heading;
 
         public StartPosition(double x, double y, double heading) {
             this.x = x;
@@ -63,13 +77,12 @@ public class Track {
 
     private final double width;
     private final double height;
-    private final Zone outer;     // everything inside is road, except the infield
-    private final Zone infield;   // grass island in the middle
-
+    private final Zone outer;
+    private final Zone infield;
     private final List<CheckPoint> checkpoints = new ArrayList<>();
-    private CheckPoint finishLine;
     private final List<TrackObject> objects = new ArrayList<>();
     private final List<StartPosition> startPositions = new ArrayList<>();
+    private CheckPoint finishLine;
 
     public Track(double width, double height, Zone outer, Zone infield) {
         this.width = width;
@@ -78,16 +91,14 @@ public class Track {
         this.infield = infield;
     }
 
-    // ---------- building the layout ----------
-
-    /** Add checkpoints in the order they must be crossed (4 to 6 of them). */
     public void addCheckpoint(double x, double y, double w, double h) {
-        checkpoints.add(new CheckPoint(checkpoints.size(), x, y, w, h, false));
+        checkpoints.add(new CheckPoint(
+                checkpoints.size(), x, y, w, h, false));
     }
 
-    /** Call AFTER all normal checkpoints were added. */
     public void setFinishLine(double x, double y, double w, double h) {
-        finishLine = new CheckPoint(checkpoints.size(), x, y, w, h, true);
+        finishLine = new CheckPoint(
+                checkpoints.size(), x, y, w, h, true);
     }
 
     public void addObject(TrackObject object) {
@@ -98,17 +109,10 @@ public class Track {
         startPositions.add(new StartPosition(x, y, heading));
     }
 
-    // ---------- checkpoint logic ----------
-
-    /**
-     * Total crossings needed for one lap = normal checkpoints + the finish line.
-     * Use this as RaceManager's totalCheckpoints.
-     */
     public int getTotalCheckpoints() {
-        return checkpoints.size() + (finishLine != null ? 1 : 0);
+        return checkpoints.size() + (finishLine == null ? 0 : 1);
     }
 
-    /** Checkpoint with this index; the finish line has the last index. Null if out of range. */
     public CheckPoint getCheckpoint(int index) {
         if (index >= 0 && index < checkpoints.size()) {
             return checkpoints.get(index);
@@ -119,43 +123,50 @@ public class Track {
         return null;
     }
 
-    /**
-     * True if the vehicle is touching the checkpoint the player must cross NEXT.
-     * Pass player.getCheckpointsPassed() as expectedIndex. Crossing a checkpoint
-     * out of order (or the finish line early) returns false, so driving back and
-     * forth over the finish line never adds laps.
-     */
-    public boolean hasReachedCheckpoint(Vehicle v, int expectedIndex) {
-        CheckPoint cp = getCheckpoint(expectedIndex);
-        return cp != null && cp.contains(v);
+    public boolean hasReachedCheckpoint(Vehicle vehicle, int expectedIndex) {
+        CheckPoint checkpoint = getCheckpoint(expectedIndex);
+        return checkpoint != null && checkpoint.contains(vehicle);
     }
 
-    // ---------- road / walls ----------
-
-    /** True if the point is on the asphalt (inside the outer area, outside the grass infield). */
     public boolean isOnRoad(double px, double py) {
         return outer.contains(px, py) && !infield.contains(px, py);
     }
 
-    public boolean isOnRoad(Vehicle v) {
-        return isOnRoad(v.getX(), v.getY());
+    public boolean isOnRoad(Vehicle vehicle) {
+        double radians = Math.toRadians(vehicle.getHeading());
+        double cos = Math.cos(radians);
+        double sin = Math.sin(radians);
+        double halfWidth = vehicle.getWidth() / 2;
+        double halfHeight = vehicle.getHeight() / 2;
+
+        double[][] points = {
+            {0, 0},
+            {-halfWidth, -halfHeight},
+            {halfWidth, -halfHeight},
+            {-halfWidth, halfHeight},
+            {halfWidth, halfHeight}
+        };
+
+        for (double[] point : points) {
+            double px = vehicle.getX() + point[0] * cos - point[1] * sin;
+            double py = vehicle.getY() + point[0] * sin + point[1] * cos;
+            if (!isOnRoad(px, py)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
-    /** True if the point is inside the screen area (use to stop vehicles leaving it). */
     public boolean isInsideArea(double px, double py) {
         return px >= 0 && px <= width && py >= 0 && py <= height;
     }
 
-    // ---------- race restart ----------
-
-    /** Brings back obstacles that disappeared. Call when restarting the race. */
     public void resetObjects() {
-        for (TrackObject o : objects) {
-            o.reset();
+        for (TrackObject object : objects) {
+            object.reset();
         }
     }
-
-    // ---------- getters ----------
 
     public List<CheckPoint> getCheckpoints() {
         return Collections.unmodifiableList(checkpoints);
@@ -178,47 +189,36 @@ public class Track {
     public Zone getOuter() { return outer; }
     public Zone getInfield() { return infield; }
 
-    // ---------- default layout ----------
-
-    /**
-     * Rectangular ring circuit, driven clockwise, sized for a 1000 x 500 pane.
-     * Start/finish line is on the bottom straight; cars start to its right
-     * facing left (heading 270).
-     */
     public static Track createDefaultTrack() {
+        Track track = new Track(
+                1000, 500,
+                new Zone(48, 24, 904, 452, 184),
+                new Zone(184, 138, 632, 224, 136));
 
-        Track t = new Track(1000, 500,
-                new Zone(50, 30, 900, 440),     // outer road edge
-                new Zone(190, 150, 620, 200));  // grass infield
+        track.addCheckpoint(48, 265, 142, 14);
+        track.addCheckpoint(330, 24, 14, 116);
+        track.addCheckpoint(656, 24, 14, 116);
+        track.addCheckpoint(810, 232, 142, 14);
+        track.addCheckpoint(656, 362, 14, 114);
+        track.addCheckpoint(330, 362, 14, 114);
+        track.setFinishLine(493, 362, 14, 114);
 
-        // 5 checkpoints in driving order (clockwise from the start)
-        t.addCheckpoint(50, 300, 140, 15);    // 0: left side, going up
-        t.addCheckpoint(300, 30, 15, 120);    // 1: top, going right
-        t.addCheckpoint(700, 30, 15, 120);    // 2: top right
-        t.addCheckpoint(810, 250, 140, 15);   // 3: right side, going down
-        t.addCheckpoint(720, 350, 15, 120);   // 4: bottom right, going left
-        t.setFinishLine(490, 350, 10, 120);   // finish line (last in sequence)
+        track.addStartPosition(572, 391, 270);
+        track.addStartPosition(572, 431, 270);
 
-        // start positions: behind the line, side by side
-        t.addStartPosition(580, 385, 270);
-        t.addStartPosition(580, 435, 270);
+        track.addObject(new Obstacle(420, 68, 30, 30));
+        track.addObject(new Obstacle(866, 224, 30, 30));
+        track.addObject(new Obstacle(350, 414, 30, 30));
+        track.addObject(new Obstacle(102, 234, 30, 30));
 
-        // obstacles (disappear when hit)
-        t.addObject(new Obstacle(420, 70, 30, 30));
-        t.addObject(new Obstacle(880, 180, 30, 30));
-        t.addObject(new Obstacle(350, 420, 30, 30));
-        t.addObject(new Obstacle(100, 200, 30, 30));
+        track.addObject(new Boost(560, 62, 64, 32, 2.0, 0));
+        track.addObject(new Boost(864, 318, 48, 38, 2.0, 90));
+        track.addObject(new Boost(202, 397, 64, 32, 2.0, 180));
 
-        // boost pads
-        t.addObject(new Boost(560, 70, 60, 30));
-        t.addObject(new Boost(880, 330, 40, 40));
-        t.addObject(new Boost(200, 380, 60, 30));
+        track.addObject(new OilSpill(112, 116, 48, 42, 1.15));
+        track.addObject(new OilSpill(840, 86, 48, 42, 1.15));
+        track.addObject(new OilSpill(618, 402, 48, 42, 1.15));
 
-        // oil spills
-        t.addObject(new OilSpill(120, 120, 50, 50));
-        t.addObject(new OilSpill(860, 70, 50, 50));
-        t.addObject(new OilSpill(620, 400, 50, 50));
-
-        return t;
+        return track;
     }
 }
