@@ -3,23 +3,7 @@
     <editor-bookmarks xmlns="http://www.netbeans.org/ns/editor-bookmarks/2" lastBookmarkId="0"/>
     <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
         <group>
-            <file>file:/C:/Users/CompuFasT/Desktop/ANU/Semester%205/Prog-2/FinalProject/RacingGame/src/racinggame/vehicle/SportsCar.java</file>
-            <file>file:/C:/Users/CompuFasT/Desktop/ANU/Semester%205/Prog-2/FinalProject/RacingGame/src/racinggame/vehicle/Vehicle.java</file>
-            <file>file:/C:/Users/CompuFasT/Desktop/ANU/Semester%205/Prog-2/FinalProject/RacingGame/src/racinggame/game/Player.java</file>
-            <file>file:/C:/Users/CompuFasT/Desktop/ANU/Semester%205/Prog-2/FinalProject/RacingGame/src/racinggame/track/CheckPoint.java</file>
-            <file>file:/C:/Users/CompuFasT/Desktop/ANU/Semester%205/Prog-2/FinalProject/RacingGame/src/racinggame/ui/MainMenu.java</file>
-            <file>file:/C:/Users/CompuFasT/Desktop/ANU/Semester%205/Prog-2/FinalProject/RacingGame/src/racinggame/vehicle/Bike.java</file>
-            <file>file:/C:/Users/CompuFasT/Desktop/ANU/Semester%205/Prog-2/FinalProject/RacingGame/src/racinggame/game/RaceManager.java</file>
-            <file>file:/C:/Users/CompuFasT/Desktop/ANU/Semester%205/Prog-2/FinalProject/RacingGame/src/racinggame/ui/HUD.java</file>
-            <file>file:/C:/Users/CompuFasT/Desktop/ANU/Semester%205/Prog-2/FinalProject/RacingGame/src/racinggame/ui/RacingGame.java</file>
-            <file>file:/C:/Users/CompuFasT/Desktop/ANU/Semester%205/Prog-2/FinalProject/RacingGame/src/racinggame/track/OilSpill.java</file>
-            <file>file:/C:/Users/CompuFasT/Desktop/ANU/Semester%205/Prog-2/FinalProject/RacingGame/src/racinggame/ui/RaceScreen.java</file>
-            <file>file:/C:/Users/CompuFasT/Desktop/ANU/Semester%205/Prog-2/FinalProject/RacingGame/src/racinggame/ui/SelectionScreen.java</file>
-            <file>file:/C:/Users/CompuFasT/Desktop/ANU/Semester%205/Prog-2/FinalProject/RacingGame/src/racinggame/ui/WinnerScreen.java</file>
-            <file>file:/C:/Users/CompuFasT/Desktop/ANU/Semester%205/Prog-2/FinalProject/RacingGame/src/racinggame/vehicle/Truck.java</file>
-            <file>file:/C:/Users/CompuFasT/Desktop/ANU/Semester%205/Prog-2/FinalProject/RacingGame/src/racinggame/track/Boost.java</file>
-            <file>file:/C:/Users/CompuFasT/Desktop/ANU/Semester%205/Prog-2/FinalProject/RacingGame/src/racinggame/track/Track.java</file>
-            <file>file:/C:/Users/CompuFasT/Desktop/ANU/Semester%205/Prog-2/FinalProject/RacingGame/src/racinggame/track/Obstacle.java</file>
+            <file>file:/C:/Users/fatem/Desktop/Top-Down-Racing-Game/src/racinggame/track/Boost.java</file>
         </group>
     </open-files>
 </project-private>
